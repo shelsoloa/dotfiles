@@ -29,12 +29,6 @@ esac
 
 source $ANTIGEN_PATH
 
-function cursor() {
-    # Open cursor at the provided path
-    open -a "Cursor" "$@"
-}
-
-
 # Start tmux
 # 1. Use command to check for the existence of tmux
 # 2. Use "$PS`" to check if we're in an interactive shell
@@ -56,9 +50,6 @@ antigen use oh-my-zsh
     antigen bundle valentinocossar/sublime
     antigen theme romkatv/powerlevel10k
 antigen apply
-
-
-source $dotfiles/gcpx.sh
 
 # Create ll alias
 alias ll=$ll_COMMAND
