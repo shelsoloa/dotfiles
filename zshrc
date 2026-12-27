@@ -90,3 +90,5 @@ esac
 # pnpm end
 
 eval "$(direnv hook zsh)"
+
+export PATH="$PATH:$HOME/.local/bin"
