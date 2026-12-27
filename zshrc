@@ -31,14 +31,6 @@ export PYENV_ROOT="$HOME/.pyenv"
 # Silences the plugin's advice to also run `pyenv init` from ~/.profile
 ZSH_PYENV_QUIET=true
 
-# pnpm: the default home is different on macOS and Linux
-for dir in "$HOME/Library/pnpm" "$HOME/.local/share/pnpm"; do
-  if [[ -d "$dir" ]]; then
-    export PNPM_HOME="$dir"
-    path=("$PNPM_HOME" $path)
-  fi
-done
-
 # fnm: where its own install script puts it (Homebrew installs are on PATH already)
 for dir in "$HOME/.fnm" "$HOME/.local/share/fnm"; do
   [[ -d "$dir" ]] && path=("$dir" $path)
@@ -76,6 +68,18 @@ unset antigen_script
 if (( $+commands[fnm] )); then
   eval "$(fnm env --shell zsh --use-on-cd --version-file-strategy=recursive)"
 fi
+
+# pnpm: the default home differs between macOS and Linux. Must stay below fnm
+# so a standalone pnpm wins over one installed inside fnm's Node. Newer versions
+# keep commands in $PNPM_HOME/bin, older ones in $PNPM_HOME itself.
+# (`pnpm setup` appends its own copy of this to ~/.zshrc; delete it if it does.)
+for dir in "$HOME/Library/pnpm" "$HOME/.local/share/pnpm"; do
+  if [[ -d "$dir" ]]; then
+    export PNPM_HOME="$dir"
+    path=("$PNPM_HOME/bin" "$PNPM_HOME" $path)
+  fi
+done
+unset dir
 
 # direnv: load per-directory .envrc files
 (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
